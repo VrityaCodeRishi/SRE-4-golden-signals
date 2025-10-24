@@ -1,0 +1,65 @@
+groups:
+  - name: golden-signals
+    interval: 30s
+    rules:
+      - record: endpoint:request_latency_seconds:p95
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum(rate(service_request_latency_seconds_bucket[5m])) by (le, endpoint)
+          )
+      - record: endpoint:request_latency_seconds:p99
+        expr: |
+          histogram_quantile(
+            0.99,
+            sum(rate(service_request_latency_seconds_bucket[5m])) by (le, endpoint)
+          )
+      - record: endpoint:request_rate_per_second
+        expr: sum(rate(service_requests_total[1m])) by (endpoint)
+      - record: endpoint:error_rate_per_second
+        expr: sum(rate(service_request_errors_total[1m])) by (endpoint)
+      - record: endpoint:error_ratio
+        expr: |
+          sum(rate(service_request_errors_total[5m])) by (endpoint)
+          /
+          sum(rate(service_requests_total[5m])) by (endpoint)
+      - record: service:saturation_ratio:avg5m
+        expr: avg_over_time(service_saturation_ratio[5m])
+      - record: service:queue_depth:avg5m
+        expr: avg_over_time(service_worker_queue_depth[5m])
+
+  - name: slo-availability
+    interval: 30s
+    rules:
+      - record: slo:availability:error_ratio5m
+        expr: |
+          sum(rate(service_request_errors_total{endpoint="index"}[5m]))
+          /
+          sum(rate(service_requests_total{endpoint="index"}[5m]))
+      - record: slo:availability:error_ratio30m
+        expr: |
+          sum(rate(service_request_errors_total{endpoint="index"}[30m]))
+          /
+          sum(rate(service_requests_total{endpoint="index"}[30m]))
+      - record: slo:availability:error_ratio1h
+        expr: |
+          sum(rate(service_request_errors_total{endpoint="index"}[1h]))
+          /
+          sum(rate(service_requests_total{endpoint="index"}[1h]))
+      - record: slo:availability:error_ratio6h
+        expr: |
+          sum(rate(service_request_errors_total{endpoint="index"}[6h]))
+          /
+          sum(rate(service_requests_total{endpoint="index"}[6h]))
+      - record: slo:availability:burn_rate5m
+        expr: slo:availability:error_ratio5m / 0.01
+      - record: slo:availability:burn_rate30m
+        expr: slo:availability:error_ratio30m / 0.01
+      - record: slo:availability:burn_rate1h
+        expr: slo:availability:error_ratio1h / 0.01
+      - record: slo:availability:burn_rate6h
+        expr: slo:availability:error_ratio6h / 0.01
+      - record: slo:availability:availability5m
+        expr: 1 - slo:availability:error_ratio5m
+      - record: slo:availability:availability30m
+        expr: 1 - slo:availability:error_ratio30m

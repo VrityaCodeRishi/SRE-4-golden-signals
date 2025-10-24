@@ -1,0 +1,82 @@
+groups:
+  - name: golden-signals-alerts
+    rules:
+      - alert: HighRequestLatencyP95
+        expr: endpoint:request_latency_seconds:p95{endpoint="index"} > 0.5
+        for: 5m
+        labels:
+          severity: warning
+          signal: latency
+        annotations:
+          summary: "High P95 latency for index endpoint"
+          description: |
+            P95 latency is above 500ms for the last 5 minutes.
+            Investigate downstream dependency health or workload spikes.
+
+      - alert: HighErrorRatio
+        expr: endpoint:error_ratio{endpoint="index"} > 0.05
+        for: 5m
+        labels:
+          severity: warning
+          signal: errors
+        annotations:
+          summary: "Elevated error ratio on index endpoint"
+          description: |
+            Error ratio exceeded 5% over 5 minutes.
+            Check recent deploys or dependency failures.
+
+      - alert: SaturationExceeded
+        expr: service:saturation_ratio:avg5m > 0.8
+        for: 10m
+        labels:
+          severity: warning
+          signal: saturation
+        annotations:
+          summary: "Service saturation above 80%"
+          description: |
+            Synthetic saturation metric averaged above 80% over the last 10 minutes.
+            Scale the worker pool or reduce load.
+
+  - name: slo-alerts
+    rules:
+      - alert: AvailabilityFastBurn
+        expr: |
+          slo:availability:burn_rate5m > 14
+          and
+          slo:availability:burn_rate1h > 14
+        for: 5m
+        labels:
+          severity: critical
+          signal: slo
+        annotations:
+          summary: "99% availability SLO fast-burn"
+          description: |
+            Error budget burn rate >14x the target over 5m and 1h windows.
+            Immediate action required to stay within budget.
+
+      - alert: AvailabilitySlowBurn
+        expr: |
+          slo:availability:burn_rate30m > 2
+          and
+          slo:availability:burn_rate6h > 2
+        for: 10m
+        labels:
+          severity: warning
+          signal: slo
+        annotations:
+          summary: "99% availability SLO slow-burn"
+          description: |
+            Error budget burn rate sustained >2x over 30m and 6h windows.
+            Investigate ongoing issues before budget exhaustion.
+
+      - alert: AvailabilityObjectiveBreached
+        expr: slo:availability:availability30m < 0.99
+        for: 30m
+        labels:
+          severity: critical
+          signal: slo
+        annotations:
+          summary: "Availability objective below 99% over 30m"
+          description: |
+            Availability dipped below the 99% SLO for 30 minutes.
+            Validate incident response and communicate impact.
