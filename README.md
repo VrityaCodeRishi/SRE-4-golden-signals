@@ -1,6 +1,6 @@
 # Golden Metrics Observability
 
-A simple project for Site Reliability Engineering practices. The repo demonstrates a Python microservice instrumented with the four Google SRE Golden Signals—latency, traffic, errors, saturation—and derives service-level indicators (SLIs) for a 99% availability SLO. Prometheus scrapes and records the metrics, Grafana renders dashboards, and Alertmanager hosts multi-window burn-rate alerts so you can experiment with end-to-end observability workflows.
+A simple project for Site Reliability Engineering practices. The repo demonstrates a Python microservice instrumented with the four Google SRE Golden Signals—latency, traffic, errors, saturation—and derives service-level indicators (SLIs) for a 99% availability SLO. Prometheus scrapes and records the metrics, Grafana renders dashboards, and Alertmanager hosts multi-window burn-rate alert.
 
 ---
 
@@ -137,6 +137,11 @@ or restart Prometheus via `docker compose restart prometheus`.
         └── main.py
 ```
 ---
+
+## Author
+
+Anubhav Mandarwal ([Anubhav Mandarwal](https://github.com/VrityaCodeRishi))
+
 
 ## References
 
